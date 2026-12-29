@@ -4,7 +4,7 @@ The **public/** directory is the complete site for [nexaora.in](https://nexaora.
 
 ## Local preview
 
-From the repository root run `python -m http.server 8080 --directory public --bind 127.0.0.1` and visit [the homepage](http://127.0.0.1:8080/). Test Products and Real Estate from the navigation. Use the mobile menu at a narrow screen width.
+From the repository root run `python -m http.server 8080 --directory public --bind 127.0.0.1` and visit [the homepage](http://127.0.0.1:8080/). Test Products from the navigation. Verify that the desktop and mobile menus omit Real Estate. Open [Real Estate](http://127.0.0.1:8080/real-estate/) directly. The production shortcut [nexaora.in/realestate](https://nexaora.in/realestate) is handled by Cloudflare via `public/_redirects`.
 
 ## Update styles, scripts or branding
 
