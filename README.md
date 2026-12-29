@@ -1,29 +1,19 @@
-# Nexaora — Corporate Website
+# NEXAORA corporate website
 
-Modern, responsive corporate website for **nexaora.in** focused on:
-- Artificial Intelligence
-- Space Systems
-- Robotics & Autonomous Systems
-- Defence Technology
+The **public/** directory is the complete site for [nexaora.in](https://nexaora.in/). It contains the homepage, Products, Real Estate and their assets. The older index.html in the repository root is outside the deployed site.
 
-## Run locally
+## Local preview
 
-Open `index.html` directly in a browser, or serve the folder:
+From the repository root run `python -m http.server 8080 --directory public --bind 127.0.0.1` and visit [the homepage](http://127.0.0.1:8080/). Test Products and Real Estate from the navigation. Use the mobile menu at a narrow screen width.
 
-```bash
-python -m http.server 8080
-```
+## Update styles, scripts or branding
 
-Then visit `http://localhost:8080`.
+1. Edit the shared sources under `public/assets/` or the property page sources under `public/real-estate/`. The compact header image is `public/assets/images/nexaora-header.webp`.
+2. Run `node scripts/sync-assets.mjs` to refresh the embedded styles, scripts, logos and icons in the three HTML pages. This keeps the site readable when the host cannot serve a shared asset.
+3. Run `node scripts/sync-assets.mjs --check` and commit the updated HTML alongside its sources. No build step is required at the host.
 
-## Deploy
+## Publish
 
-Upload the contents of this folder to the web root of `nexaora.in`.
+The existing Cloudflare Worker is `nexaora-website`. Its configuration is in `wrangler.jsonc`. Deploy from the repository root with `npx wrangler deploy --keep-vars` using an authorised account. For a static host, publish the entire contents of **public/** with all subdirectories intact. Uploading only an HTML file omits page links and property photos.
 
-Recommended production additions:
-1. Connect the contact form/email endpoint.
-2. Replace placeholder company copy with approved legal/company information.
-3. Add official logo assets and brand guidelines.
-4. Add privacy policy, terms, and security/contact pages.
-5. Configure HTTPS, DNS and security headers.
-6. Add analytics only after reviewing privacy requirements.
+Verify the homepage, /products.html and /real-estate/ on the production domain. Check the logo, mobile navigation and property images. The property enquiry form prepares an email draft for hello@nexaora.in and never sends it automatically.
