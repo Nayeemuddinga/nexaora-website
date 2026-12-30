@@ -167,3 +167,11 @@ footer #owner svg {height:1rem;width:1rem;color:var(--cyan)}
   html {scroll-behavior:auto}
   * {transition:none!important}
 }
+
+#direct{margin-top:20px}
+.permission{display:flex;align-items:baseline;gap:12px;color:var(--sub);margin:14px 0}
+.permission input{width:18px;height:18px;flex-shrink:0;accent-color:var(--cyan);margin:0}
+#send-request{margin-top:21px}
+#send-request:disabled{opacity:.65;cursor:wait}
+#receipt:not(:empty){margin-top:18px;color:var(--cyan);font-weight:600;line-height:1.55}
+#direct:not([hidden])~button{background:transparent;color:var(--ink);border:1px solid var(--line)}

@@ -86,3 +86,44 @@
     }
   });
 })();
+
+(() => {
+  const at = id => document.getElementById(id);
+  const api = '/realestate/desk/api/';
+  const form = at('brief'), btn = at('send-request'), out = at('receipt');
+  const val = id => at(id).value.trim();
+  let requestId = null;
+  fetch(api+'state',{cache:'no-store',credentials:'omit',redirect:'error'}).then(r=>r.ok?r.json():null).then(s=>{
+    if(!s?.activated) return;
+    at('direct').hidden=false;
+    at('request-info').textContent='Tell us your preferences. Send your enquiry directly or prepare an email to review in your own app.';
+  }).catch(()=>{});
+  form.addEventListener('input',()=>{requestId=null;out.textContent='';btn.disabled=false});
+  btn.addEventListener('click',async()=>{
+    if(btn.disabled) return;
+    for(const id of ['location','name','buyer-email','contact-ok']){
+      const field=at(id);
+      field.setCustomValidity((id==='contact-ok'?!field.checked:!val(id))?'Please complete this field before sending.':'');
+      field.oninput=()=>field.setCustomValidity('');
+      if(!field.reportValidity()){field.setCustomValidity('');return}
+    }
+    out.textContent='Submitting your enquiry…';
+    btn.disabled=true;
+    const id=requestId ||= crypto.randomUUID();
+    const details={requestId:id,name:val('name'),email:val('buyer-email'),kind:val('kind'),location:val('location'),website:val('website'),
+      viewing:val('viewing'),time:at('timing').hidden?'':val('time'),budget:val('budget'),message:val('message'),
+      contact:at('contact-ok').checked,follow:at('follow-ok').checked,zone:Intl.DateTimeFormat().resolvedOptions().timeZone||''};
+    try{
+      const r=await fetch(api+'enquiry',{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json','X-Realty-Client':'form'},body:JSON.stringify(details)});
+      if(!r.ok||!(await r.json()).received)throw Error();
+      if(id!==requestId)return;
+      form.reset();at('timing').hidden=true;at('draft').hidden=true;at('output').value='';at('email').href='mailto:hello@nexaora.in';
+      out.textContent='Thank you. Your enquiry was submitted. A viewing is confirmed only after you hear from us.';
+    }catch{
+      if(id!==requestId)return;
+      out.textContent='We could not confirm your request. Please use the email option below or try again later.';
+      btn.disabled=false;
+    }
+    out.focus();
+  });
+})();

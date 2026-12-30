@@ -185,6 +185,14 @@ footer #owner svg {height:1rem;width:1rem;color:var(--cyan)}
   html {scroll-behavior:auto}
   * {transition:none!important}
 }
+
+#direct{margin-top:20px}
+.permission{display:flex;align-items:baseline;gap:12px;color:var(--sub);margin:14px 0}
+.permission input{width:18px;height:18px;flex-shrink:0;accent-color:var(--cyan);margin:0}
+#send-request{margin-top:21px}
+#send-request:disabled{opacity:.65;cursor:wait}
+#receipt:not(:empty){margin-top:18px;color:var(--cyan);font-weight:600;line-height:1.55}
+#direct:not([hidden])~button{background:transparent;color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body id="top">
@@ -259,7 +267,7 @@ footer #owner svg {height:1rem;width:1rem;color:var(--cyan)}
       <div class="copy">
         <div class="kicker">PROPERTY ENQUIRY</div>
         <h2 id="form-title">What are you <br>looking for?</h2>
-        <p>Prepare a message for NEXAORA. You can review it before sending it from your email app.</p>
+        <p id="request-info">Prepare a message for NEXAORA. You can review it before sending it from your email app.</p>
         <a class="address" href="mailto:hello@nexaora.in?subject=Property%20enquiry"><svg aria-hidden="true"><use href="#mail"/></svg>hello@nexaora.in</a>
       </div>
       <form id="brief" hidden>
@@ -275,6 +283,16 @@ footer #owner svg {height:1rem;width:1rem;color:var(--cyan)}
           <label class="full" id="timing" hidden>Preferred time and time zone <span>(optional)</span><input id="time" maxlength="100" placeholder="e.g. Weekdays after 5 pm, Dubai time"></label>
           <label class="full">Your name<input id="name" required maxlength="75" autocomplete="name" placeholder="Full name"></label>
           <label class="full">Additional details <span>(optional)</span><textarea id="message" maxlength="450" rows="3" placeholder="Size, number of rooms, purchase timeline or questions"></textarea></label>
+        </div>
+        <div id="direct" hidden>
+          <label>Your email<input type="email" autocomplete="email" id="buyer-email" maxlength="150" placeholder="name@example.com"></label>
+          <label hidden>Leave this field blank<input id="website" tabindex="-1" autocomplete="off"></label>
+          <p class="hint">NEXAORA will save this request in its private desk to match properties and reply. Contact hello@nexaora.in to update or withdraw it.</p>
+          <label class="permission"><input id="contact-ok" type="checkbox">I agree to be contacted about this request.</label>
+          <label class="permission"><input id="follow-ok" type="checkbox">Send me up to two follow-ups about this request (optional).</label>
+          <button class="button primary" id="send-request" type="button">Send enquiry</button>
+          <p id="receipt" role="status" tabindex="-1"></p>
+          <p class="hint">Prefer to send from your own email app?</p>
         </div>
         <p class="hint">Keep personal documents, ID numbers and payment details out of the message.</p>
         <button type="submit" class="button primary"><svg aria-hidden="true"><use href="#mail"/></svg>Prepare email</button>
@@ -294,7 +312,7 @@ footer #owner svg {height:1rem;width:1rem;color:var(--cyan)}
         <details><summary>Are the properties pictured for sale?</summary><p>The images illustrate the categories. Ask for availability in your chosen area and request recent photos, the price and the area measurements before arranging a viewing.</p></details>
         <details><summary>Can I request a tour from outside India?</summary><p>Yes. Select Video tour and include a suitable time and time zone in your enquiry. A tour depends on the property’s availability and confirmation from the seller.</p></details>
         <details><summary>What should I check before making an offer?</summary><p>Have an independent local adviser verify ownership, permitted use, boundaries and approvals. For a purchase from abroad, confirm your eligibility and the payment process with your adviser and bank.</p></details>
-        <details><summary>Do I need to pay to send an enquiry?</summary><p>No. This page helps you prepare an email and does not collect deposits or payments.</p></details>
+        <details><summary>Do I need to pay to send an enquiry?</summary><p>No. Enquiries are free. We do not collect deposits or payment details here.</p></details>
       </div>
     </section>
   </main>
@@ -302,7 +320,7 @@ footer #owner svg {height:1rem;width:1rem;color:var(--cyan)}
     <div class="frame">
       <a href="/">NEXAORA home</a>
       <a href="mailto:hello@nexaora.in?subject=Property%20enquiry">hello@nexaora.in</a>
-      <a id="owner" href="https://nexaora-realty-desk.pairedemu4.chatgpt.site/" target="_blank" rel="noopener noreferrer nofollow" aria-label="Owner sign-in to Realty Desk (opens in a new tab)">
+      <a id="owner" href="/realestate/desk/" target="_blank" rel="noopener noreferrer nofollow" aria-label="Owner sign-in to Realty Desk (opens in a new tab)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
         Owner sign-in
       </a>
@@ -396,6 +414,47 @@ footer #owner svg {height:1rem;width:1rem;color:var(--cyan)}
       byId('output').select();
       byId('response').textContent = 'Message selected. Use your device’s Copy command.';
     }
+  });
+})();
+
+(() => {
+  const at = id => document.getElementById(id);
+  const api = '/realestate/desk/api/';
+  const form = at('brief'), btn = at('send-request'), out = at('receipt');
+  const val = id => at(id).value.trim();
+  let requestId = null;
+  fetch(api+'state',{cache:'no-store',credentials:'omit',redirect:'error'}).then(r=>r.ok?r.json():null).then(s=>{
+    if(!s?.activated) return;
+    at('direct').hidden=false;
+    at('request-info').textContent='Tell us your preferences. Send your enquiry directly or prepare an email to review in your own app.';
+  }).catch(()=>{});
+  form.addEventListener('input',()=>{requestId=null;out.textContent='';btn.disabled=false});
+  btn.addEventListener('click',async()=>{
+    if(btn.disabled) return;
+    for(const id of ['location','name','buyer-email','contact-ok']){
+      const field=at(id);
+      field.setCustomValidity((id==='contact-ok'?!field.checked:!val(id))?'Please complete this field before sending.':'');
+      field.oninput=()=>field.setCustomValidity('');
+      if(!field.reportValidity()){field.setCustomValidity('');return}
+    }
+    out.textContent='Submitting your enquiry…';
+    btn.disabled=true;
+    const id=requestId ||= crypto.randomUUID();
+    const details={requestId:id,name:val('name'),email:val('buyer-email'),kind:val('kind'),location:val('location'),website:val('website'),
+      viewing:val('viewing'),time:at('timing').hidden?'':val('time'),budget:val('budget'),message:val('message'),
+      contact:at('contact-ok').checked,follow:at('follow-ok').checked,zone:Intl.DateTimeFormat().resolvedOptions().timeZone||''};
+    try{
+      const r=await fetch(api+'enquiry',{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json','X-Realty-Client':'form'},body:JSON.stringify(details)});
+      if(!r.ok||!(await r.json()).received)throw Error();
+      if(id!==requestId)return;
+      form.reset();at('timing').hidden=true;at('draft').hidden=true;at('output').value='';at('email').href='mailto:hello@nexaora.in';
+      out.textContent='Thank you. Your enquiry was submitted. A viewing is confirmed only after you hear from us.';
+    }catch{
+      if(id!==requestId)return;
+      out.textContent='We could not confirm your request. Please use the email option below or try again later.';
+      btn.disabled=false;
+    }
+    out.focus();
   });
 })();
 </script>

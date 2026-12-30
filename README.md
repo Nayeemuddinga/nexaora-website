@@ -8,9 +8,9 @@ From the repository root run `python -m http.server 8080 --directory public --bi
 
 ## Realty Desk
 
-Open [the owner shortcut](https://nexaora.in/realestate/desk) or choose **Owner sign-in** in the property page footer. Sign in with the owner's ChatGPT account. In the private desk, select **Run agents** to refresh matches, follow-up drafts and the briefing. The public site only links to the sign-in page. It holds no credentials and makes no requests to the private desk API.
+Open [the owner workspace](https://nexaora.in/realestate/desk/) or choose **Owner sign-in** in the property page footer. The desk uses a single owner account and private D1 storage. Use **Run agents** for an immediate review. A Cloudflare trigger runs at 03:30 UTC each day after activation. The direct form appears after owner setup. Existing email messages require manual import.
 
-The buyer form prepares an email. Use **Import enquiry** in Realty Desk to add received requests. Keep the desk owner-only, and update both the footer link and the two desk redirects together if the hosted address changes.
+The backend bundle is in `services/realty/worker.mjs`. Deploy it separately to `nexaora-realty-api`, bound to the dedicated D1 database as `DB` on the route `nexaora.in/realestate/desk/api*`. The browser files in `public/realestate/desk` use that route. Keep setup files, environment secrets and records outside the repository. Use the private project source for a full rebuild. A static-only preview does not include the database or sign-in service.
 
 ## Update styles, scripts or branding
 
@@ -22,4 +22,4 @@ The buyer form prepares an email. Use **Import enquiry** in Realty Desk to add r
 
 The existing Cloudflare Worker is `nexaora-website`. Its configuration is in `wrangler.jsonc`. Deploy from the repository root with `npx wrangler deploy --keep-vars` using an authorised account. For a static host, publish the entire contents of **public/** with all subdirectories intact. Uploading only an HTML file omits page links and property photos.
 
-Verify the homepage, /products.html and /real-estate/ on the production domain. Check the logo, mobile navigation and property images. The property enquiry form prepares an email draft for hello@nexaora.in and never sends it automatically.
+Verify the homepage, /products.html and /real-estate/ on the production domain. Check the logo, mobile navigation and property images. Verify the owner screen at /realestate/desk/. The direct form stores enquiries only on explicit submission. The email option creates an unsent draft for hello@nexaora.in.
