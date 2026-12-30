@@ -6,6 +6,12 @@ The **public/** directory is the complete site for [nexaora.in](https://nexaora.
 
 From the repository root run `python -m http.server 8080 --directory public --bind 127.0.0.1` and visit [the homepage](http://127.0.0.1:8080/). Test Products from the navigation. Verify that the desktop and mobile menus omit Real Estate. Open [Real Estate](http://127.0.0.1:8080/real-estate/) directly. The production shortcut [nexaora.in/realestate](https://nexaora.in/realestate) is handled by Cloudflare via `public/_redirects`.
 
+## Realty Desk
+
+Open [the owner shortcut](https://nexaora.in/realestate/desk) or choose **Owner sign-in** in the property page footer. Sign in with the owner's ChatGPT account. In the private desk, select **Run agents** to refresh matches, follow-up drafts and the briefing. The public site only links to the sign-in page. It holds no credentials and makes no requests to the private desk API.
+
+The buyer form prepares an email. Use **Import enquiry** in Realty Desk to add received requests. Keep the desk owner-only, and update both the footer link and the two desk redirects together if the hosted address changes.
+
 ## Update styles, scripts or branding
 
 1. Edit the shared sources under `public/assets/` or the property page sources under `public/real-estate/`. The compact header image is `public/assets/images/nexaora-header.webp`.
